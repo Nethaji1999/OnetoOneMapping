@@ -1,5 +1,6 @@
 package com.example.LeetcodeCRUD.Service;
 import com.example.LeetcodeCRUD.entity.LeetCodeProblem;
+import com.example.LeetcodeCRUD.entity.ProblemHint;
 import com.example.LeetcodeCRUD.repository.LeetCodeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,11 @@ public class LeetCodeService {
 
     //create the problem
     public LeetCodeProblem addProblem(LeetCodeProblem problem) {
+        if(problem.getHints()!=null){
+            for(ProblemHint hint :problem.getHints()){
+                hint.setProblem(problem);
+            }
+        }
         return repository.save(problem);
     }
 
@@ -26,6 +32,8 @@ public class LeetCodeService {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Problem not found with id " + id));
     }
+
+
 
     // update
     public LeetCodeProblem updateProblem(Long id, LeetCodeProblem updated) {
@@ -47,6 +55,14 @@ public class LeetCodeService {
         }else{
             existing.setProblemDetail(updated.getProblemDetail());
         }
+
+        if(updated.getHints()!=null){
+            for(ProblemHint hint:updated.getHints()){
+                hint.setProblem(existing);
+                existing.getHints().add(hint);
+            }
+        }
+
         return repository.save(existing);
     }
 

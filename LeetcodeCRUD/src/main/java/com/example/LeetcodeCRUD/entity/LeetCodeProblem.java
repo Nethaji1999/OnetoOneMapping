@@ -1,6 +1,8 @@
 package com.example.LeetcodeCRUD.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "leetcode_problem")
@@ -26,6 +28,23 @@ public class LeetCodeProblem {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "detail_id")
     private ProblemDetail problemDetail;
+
+    @OneToMany(mappedBy = "problem",cascade = CascadeType.ALL,orphanRemoval = true)
+    private List<ProblemHint> hints = new ArrayList<>();
+
+    public void addHint(ProblemHint hint) {
+        hints.add(hint);
+        hint.setProblem(this);
+    }
+    public List<ProblemHint> getHints(){
+        return hints;
+    }
+
+    public void removeHint(ProblemHint hint) {
+        hints.remove(hint);
+        hint.setProblem(null);
+    }
+
 
     public enum Difficulty {
         EASY, MEDIUM, HARD
